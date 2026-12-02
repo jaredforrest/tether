@@ -1248,7 +1248,7 @@ TEST(HoldAncs, ClassicAloneDoesNotHoldWhenLeIsVisible) {
     EXPECT_TRUE(should_hold_ancs(true, bearer, past_grace, 0)) << "a live session holds";
 }
 
-TEST(ContactPull, RetriesFailuresButStopsAfterSuccess) {
+TEST(ContactPull, RefreshesAfterSuccessAndRetriesFailures) {
     using namespace std::chrono_literals;
     const ContactPull::Clock::time_point now{};
     ContactPull pull;
@@ -1264,9 +1264,10 @@ TEST(ContactPull, RetriesFailuresButStopsAfterSuccess) {
     EXPECT_FALSE(pull.due(now + 134s));
     EXPECT_TRUE(pull.due(now + 135s));
 
-    pull.succeeded();
+    pull.succeeded(now + 135s);
     EXPECT_FALSE(pull.set_session("/session/1"));
-    EXPECT_FALSE(pull.due(now + 1h));
+    EXPECT_FALSE(pull.due(now + 434s));
+    EXPECT_TRUE(pull.due(now + 435s));
 }
 
 TEST(ContactPull, NewSessionDoesNotInheritCooldown) {
