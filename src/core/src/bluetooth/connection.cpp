@@ -1110,8 +1110,7 @@ namespace tether::bluetooth {
                 on_message(message, backfill);
         }
     }
-    // Pull the phonebook once per session, retrying a failed transfer with backoff.
-    // Pull the phonebook once per session, retrying a failed transfer after a cooldown.
+    // Refresh the phonebook periodically, with backoff after a failed transfer.
     void ConnectionState::sync_contacts() {
         if (!profiles->status().pbap_open) {
             contact_pull.set_session({});
@@ -1137,7 +1136,7 @@ namespace tether::bluetooth {
             return;
         }
 
-        contact_pull.succeeded();
+        contact_pull.succeeded(ContactPull::Clock::now());
 
         // The phone refuses fav when its "Phone Favorites" sync toggle is off.
         std::vector<VCard> favorites;

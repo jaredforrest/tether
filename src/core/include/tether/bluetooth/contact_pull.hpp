@@ -8,7 +8,7 @@
 
 namespace tether::bluetooth {
 
-    // Pull once per session after success. Failures back off 1, 2, 4 ... 30 minutes.
+    // Refresh every five minutes after success. Failures back off to 30 minutes.
     class ContactPull {
     public:
         using Clock = std::chrono::steady_clock;
@@ -30,7 +30,10 @@ namespace tether::bluetooth {
             const auto delay = std::chrono::minutes(1) * (1 << std::min(failures_++, 5));
             next_pull_ = now + std::min<std::chrono::minutes>(delay, MAX_BACKOFF);
         }
-        void succeeded() { next_pull_.reset(); }
+        void succeeded(Clock::time_point now) {
+            failures_ = 0;
+            next_pull_ = now + std::chrono::minutes(5);
+        }
 
     private:
         std::string path_;
