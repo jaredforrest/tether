@@ -89,9 +89,9 @@ namespace tether::bluetooth {
                "changes this and re-pairing will not either.");
 
         constexpr const char* LE_PHONE_SILENT_ADVICE =
-            N_("The iPhone is not answering on LE. Its Bluetooth is wedged on its own side: turn Bluetooth off "
-               "and back on on the iPhone, which clears this even when Share System Notifications is already on. "
-               "Messages and contacts are unaffected.");
+            N_("The LE link for notifications has not opened, though messages and contacts remain connected. "
+               "The cause is not yet known. Check Share System Notifications on the iPhone, and capture a "
+               "Bluetooth trace before changing the pairing.");
 
     } // namespace
 
