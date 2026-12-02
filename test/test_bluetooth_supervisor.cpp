@@ -332,10 +332,8 @@ TEST(AncsSolicitation, GoesBackOnAirOverAnLeLinkThatCarriesNoAncs) {
     EXPECT_FALSE(should_solicit_ancs(true, bearer, 10'000, -1));
 }
 
-// A phone that is answering answers in about a second. A long silence with the
-// advert up is the iPhone having gone quiet, and only cycling Bluetooth on the
-// phone clears that -- so the status has to say so rather than "waiting" forever.
-TEST(BearerSupervisor, NamesThePhoneCycleAfterALongSilence) {
+// A missing LE link does not by itself identify the cause.
+TEST(BearerSupervisor, ReportsLongLeSilenceWithoutAssigningBlame) {
     FakeBearer ops;
     ops.le_succeeds = false;
     BearerSupervisor sup(ops, true);
@@ -348,8 +346,8 @@ TEST(BearerSupervisor, NamesThePhoneCycleAfterALongSilence) {
     EXPECT_NE(sup.status().reason.find("Waiting for the iPhone to open the LE link"), std::string::npos);
 
     sup.tick(now + LE_SILENT_SECONDS);
-    EXPECT_NE(sup.status().reason.find("not answering on LE"), std::string::npos);
-    EXPECT_NE(sup.status().reason.find("turn Bluetooth off"), std::string::npos);
+    EXPECT_NE(sup.status().reason.find("LE link for notifications has not opened"), std::string::npos);
+    EXPECT_NE(sup.status().reason.find("cause is not yet known"), std::string::npos);
 }
 
 // Same silence, but the adapter never put the solicitation on air, so the phone
@@ -452,7 +450,7 @@ TEST(BearerSupervisor, OneMomentOffAirDoesNotBlameTheAdapter) {
 
     ops.on_air = false;
     sup.tick(now + LE_SILENT_SECONDS);
-    EXPECT_NE(sup.status().reason.find("not answering on LE"), std::string::npos);
+    EXPECT_NE(sup.status().reason.find("LE link for notifications has not opened"), std::string::npos);
 }
 
 TEST(BearerSupervisor, RecoversAfterDisconnect) {
